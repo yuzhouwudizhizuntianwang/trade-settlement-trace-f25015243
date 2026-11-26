@@ -18,6 +18,18 @@ DOCS = os.path.join(BASE, "docs", "商务")
 CONVERT = ("C:/Users/yy/.workbuddy/plugins/cache/workbuddy-builtin/workbuddy-docx/"
            "5.9.3-wb.42398134.gd4692421.h480e8d1fee0f/skills/html-to-doc/scripts/convert_doc.py")
 
+# 老师模板的清单：件号 / 文件 / 来自 / 咬合校验点 / 完成(自填)
+CHECKLIST = [
+    ("0", "项目一页纸", "课前", "五项齐全；第 5 项「能不能上云」决定技术路线"),
+    ("0.5", "90 天交付排期", "时间要求", "13 周 5 阶段，106 人天 / 128 容量 = 83%"),
+    ("1", "成本拆解表", "练1", "五块合计 = 练2 人力 + 练3/练4 模型与算力口径之和"),
+    ("2", "人天估算与单价表", "练2", "人天合计与加权单价 = 报价拼装器的人力两项"),
+    ("3", "Token 月成本测算表", "练3", "基准档月成本 × 12 = 报价单年服务费里的模型费"),
+    ("4", "部署方案对比表 + 推荐配置单", "练4", "推荐方案算力年成本 = 成本拆解表服务器块数字"),
+    ("5", "客户 ROI 一页纸", "练5", "回本月数用练6 报价单总价重算"),
+    ("6", "正式报价单", "练6", "首年合计 = 实施费 + 年服务费；续年 = 年服务费（含超量条款）"),
+]
+
 # (文件名, 标题, 一句说明)
 SECTIONS = [
     ("项目一页纸.csv", "一、项目一页纸（五项）", "老师先看这一页：客户、人数、量、数据在哪、能否上云。第五项是一票否决项。"),
@@ -99,6 +111,18 @@ def main() -> int:
         "<p class='tip'>本文件由 docs/商务/ 下的 CSV 自动生成，数字与 CSV 完全一致；"
         "改动请改 CSV 后重新生成，避免两份文档对不上。</p>",
     ]
+    # 首页清单：与老师模板列名完全一致
+    parts.append("<h2>〇、企业报价包清单（完成情况自填）</h2>")
+    parts.append("<p class='tip'>按老师模板的五个列名排列；「完成(自填)」列请提交前逐项打勾。</p>")
+    parts.append("<table><thead><tr>"
+                 "<th style='width:8%'>件号</th><th style='width:26%'>文件</th>"
+                 "<th style='width:10%'>来自</th><th style='width:44%'>咬合校验点</th>"
+                 "<th style='width:12%'>完成(自填)</th></tr></thead><tbody>")
+    for no, doc, src, check in CHECKLIST:
+        parts.append(f"<tr><td>{html.escape(no)}</td><td>{html.escape(doc)}</td>"
+                     f"<td>{html.escape(src)}</td><td>{html.escape(check)}</td><td>☐</td></tr>")
+    parts.append("</tbody></table>")
+
     missing = []
     for name, title, tip in SECTIONS:
         path = os.path.join(DOCS, name)
