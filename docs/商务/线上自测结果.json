@@ -1,9 +1,9 @@
 {
   "base": "https://settlement-copilot.app.workbuddy.host",
-  "time": "2026-12-03 16:16:53",
-  "pass": 41,
+  "time": "2026-12-03 16:23:13",
+  "pass": 43,
   "fail": 0,
-  "avg_diff_ms": 414,
+  "avg_diff_ms": 251,
   "records": [
     {
       "name": "首页/健康接口 200",
@@ -220,19 +220,31 @@
       "ok": true
     },
     {
-      "name": "执行 6 步工具链",
-      "expected": 6,
-      "actual": 6,
+      "name": "执行 6+ 步工具链",
+      "expected": true,
+      "actual": true,
       "ok": true
     },
     {
-      "name": "全部步骤成功",
+      "name": "6 个工具步骤全部成功",
+      "expected": true,
+      "actual": true,
+      "ok": true
+    },
+    {
+      "name": "生成步骤已执行（模型或模板）",
       "expected": true,
       "actual": true,
       "ok": true
     },
     {
       "name": "答案含缺口金额",
+      "expected": true,
+      "actual": true,
+      "ok": true
+    },
+    {
+      "name": "答复模式可识别",
       "expected": true,
       "actual": true,
       "ok": true
@@ -250,7 +262,7 @@
       "ok": true
     },
     {
-      "name": "差异接口均值 414ms < 2000ms",
+      "name": "差异接口均值 251ms < 2000ms",
       "expected": true,
       "actual": true,
       "ok": true

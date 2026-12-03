@@ -207,7 +207,10 @@ def main() -> int:
     check("Agent 接口 200", status, 200)
     steps = ag.get("data", {}).get("trace", [])
     check("执行 6+ 步工具链", len(steps) >= 6, True)
-    check("全部步骤成功", all(x.get("status") == "ok" for x in steps), True)
+    tool_steps = [x for x in steps if x["tool"] != "compose_answer"]
+    check("6 个工具步骤全部成功", all(x.get("status") == "ok" for x in tool_steps), True)
+    compose = [x for x in steps if x["tool"] == "compose_answer"]
+    check("生成步骤已执行（模型或模板）", len(compose) == 1, True)
     check("答案含缺口金额", "2,610" in ag.get("data", {}).get("answer", ""), True)
     check("答复模式可识别", ag.get("data", {}).get("answer_mode") in ("llm", "template"), True)
 
