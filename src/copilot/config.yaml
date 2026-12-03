@@ -40,7 +40,9 @@ llm:
   # 模型不可达时的降级策略：rules=本地规则照出结论并标注；none=直接报错
   fallback: "rules"
   base_url: "${COPILOT_LLM_BASE_URL}"    # 开发期 Ollama（http://127.0.0.1:11434/v1），生产切 vLLM，只改这里
-  model: "qwen2.5:7b"                   # 本地模型名（显存小可改 qwen2.5:3b / 0.5b）
+  model: "qwen3.5:4b"                   # 本机已安装（ollama list 可见）
+  think: false                          # 思考型模型（qwen3.x）必须关闭，否则正文为空
+  num_predict: 512                      # 单次最大生成 token
   api_key: "${COPILOT_LLM_API_KEY}"     # Ollama 可留空，但字段必须存在，便于切云
   timeout_seconds: 30                   # 超时必须有；断网时不能让页面转圈
   max_retries: 1                        # 只重试一次，避免把断网放大成雪崩

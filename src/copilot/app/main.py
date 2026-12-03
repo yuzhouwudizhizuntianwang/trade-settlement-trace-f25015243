@@ -47,7 +47,6 @@ SETTINGS = get_settings()                                        # 启动即读�
 KB = build_knowledge_provider(SETTINGS)                          # Harness 优先，失败降级本地镜像
 AUDIT = AuditLog("data/audit.jsonl")                             # 只追加审计日志
 REVIEW = ReviewStore("data/review.json")                         # 复核单（P1 文件存储）
-AGENT = Orchestrator(REPO, KB, AUDIT)                            # Agent 编排（6 个工具）
 LLM = LLMClient(                                                # 模型客户端：provider=mock 时离线可用
     provider=SETTINGS.get("llm.provider", "mock"),
     base_url=SETTINGS.get("llm.base_url", ""),
@@ -659,3 +658,7 @@ def api_agent_run(body: AgentBody, user: dict = Depends(current_user)) -> JSONRe
                     result="error", extra={"error": str(exc)})
         return JSONResponse(status_code=500, content=fail("AGENT_ERROR", str(exc)))
     return JSONResponse(status_code=200, content=ok(result))
+
+
+# 放在模块末尾定义：LLM 在文件前部初始化，放在这里可避免顺序依赖
+AGENT = Orchestrator(REPO, KB, AUDIT, LLM)                       # 6 工具 + 模型组织答复

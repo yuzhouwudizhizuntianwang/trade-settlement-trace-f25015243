@@ -129,7 +129,7 @@ class LLMClient:
 
     def __init__(self, provider: str, base_url: str, model: str,
                  api_key: str = "", timeout: int = 30, max_retries: int = 1,
-                 fallback: str = "rules"):
+                 fallback: str = "rules", think: bool = False, num_predict: int = 512):
         """构造客户端。
 
         入参：
@@ -140,6 +140,8 @@ class LLMClient:
             timeout     —— 单次请求秒数，必须有（断网不能让页面转圈）
             max_retries —— 重试次数，默认 1，避免把断网放大成雪崩
             fallback    —— 模型不可达时的降级后端：rules（本地规则）/ none（直接抛错）
+            think       —— 是否启用思考型模型的 reasoning（qwen3.x 默认关闭，见下方注释）
+            num_predict —— 单次最大生成 token 数
         出参：无
         失败行为：provider 不在白名单内抛 ValueError（启动即失败，不静默降级）。
         """
@@ -155,6 +157,8 @@ class LLMClient:
         # 降级策略：主路径永远是 Ollama；模型没起来时用本地规则兜底，并在输出里明确标注，
         # 保证"结论照出、来源可选"，而不是整站 500。
         self.fallback = fallback if fallback in {"rules", "none"} else "rules"
+        self.think = think
+        self.num_predict = num_predict
         self.last_mode = "unknown"      # 最近一次调用实际走的路径：ollama / rules
 
     # ------------------------------------------------------------------ 对外
@@ -173,6 +177,11 @@ class LLMClient:
             return RuleRenderer().render(messages)
         if self.provider == "mock":                      # 桩：不联网，立即返回
             return self._mock(messages)
+        if self.provider == "ollama":
+            # 走原生 /api/chat 而不是 /v1/chat/completions：
+            # qwen3.5 这类思考型模型在 OpenAI 兼容层里会把输出全塞进 reasoning，
+            # content 为空（且 /v1 不认识 think 参数），必须用原生接口 + think=false。
+            return self._post_native(messages, temperature)
 
         payload = {
             "model": self.model,
@@ -215,12 +224,22 @@ class LLMClient:
                     "mode": "mock", "fallback": self.fallback,
                     "detail": "离线桩，未调用任何模型"}
         try:
-            self._post("/chat/completions", {
-                "model": self.model,
-                "messages": [{"role": "user", "content": "ping"}],
-                "max_tokens": 8,
-                "stream": False,
-            })
+            if self.provider == "ollama":
+                with urllib.request.urlopen(f"{self._native_root()}/api/tags", timeout=5) as resp:
+                    tags = json.loads(resp.read().decode("utf-8"))
+                names = [m.get("name") for m in tags.get("models", [])]
+                if names and self.model not in names:
+                    return {"provider": self.provider, "model": self.model, "reachable": False,
+                            "mode": "rules" if self.fallback == "rules" else "unavailable",
+                            "fallback": self.fallback,
+                            "detail": f"Ollama 在线，但未找到模型 {self.model}；已安装：{names[:5]}"}
+            else:
+                self._post("/chat/completions", {
+                    "model": self.model,
+                    "messages": [{"role": "user", "content": "ping"}],
+                    "max_tokens": 8,
+                    "stream": False,
+                })
             return {"provider": self.provider, "model": self.model, "reachable": True,
                     "mode": self.provider, "fallback": self.fallback,
                     "detail": "Ollama 连接正常，全部推理在本机完成"}
@@ -231,6 +250,58 @@ class LLMClient:
                     "detail": f"Ollama 不可达：{exc}；已按 fallback={self.fallback} 处理"}
 
     # ------------------------------------------------------------------ 内部
+    def _native_root(self) -> str:
+        """把 base_url 归一成原生 API 根（去掉 /v1）。
+
+        入参：无
+        出参：如 http://127.0.0.1:11434
+        失败行为：不抛异常；base_url 为空时返回空串，由调用方报错。
+        """
+        base = self.base_url.rstrip("/")
+        return base[:-3] if base.endswith("/v1") else base
+
+    def _post_native(self, messages: list[dict], temperature: float) -> str:
+        """调用 Ollama 原生 /api/chat。
+
+        入参：messages —— 对话；temperature —— 采样温度
+        出参：模型正文（content）；content 为空时回退到 thinking 的末尾段落
+        失败行为：
+            网络/HTTP 异常抛 LLMError（由 chat() 统一重试与降级）；
+            正文为空时抛 LLMError，避免把空字符串当答案返回给用户。
+        """
+        if not self.base_url:
+            raise LLMError("llm.base_url 未配置", retryable=False)
+        payload = {
+            "model": self.model,
+            "messages": messages,
+            "stream": False,
+            "think": bool(self.think),                    # 关掉思考，直接出结论
+            "options": {"temperature": temperature, "num_predict": self.num_predict},
+        }
+        req = urllib.request.Request(
+            f"{self._native_root()}/api/chat",
+            data=json.dumps(payload).encode("utf-8"),
+            headers={"Content-Type": "application/json"}, method="POST")
+        try:
+            with urllib.request.urlopen(req, timeout=self.timeout) as resp:
+                body = json.loads(resp.read().decode("utf-8"))
+        except urllib.error.HTTPError as exc:
+            raise LLMError(f"Ollama 返回 HTTP {exc.code}", retryable=exc.code >= 500) from exc
+        except (urllib.error.URLError, TimeoutError) as exc:
+            raise LLMError(f"Ollama 不可达：{exc}", retryable=True) from exc
+        except json.JSONDecodeError as exc:
+            raise LLMError("Ollama 返回非 JSON", retryable=False) from exc
+
+        msg = body.get("message") or {}
+        content = (msg.get("content") or "").strip()
+        if not content:
+            # 兜底：思考型模型偶发只产出 thinking，取最后一节作为正文
+            thinking = (msg.get("thinking") or "").strip()
+            content = thinking.split("\n\n")[-1].strip() if thinking else ""
+        if not content:
+            raise LLMError("模型返回空正文（可能被 num_predict 截断）", retryable=False)
+        self.last_mode = "ollama"          # 记录本次确实走了真模型
+        return content
     def _post(self, path: str, payload: dict) -> str:
         """发一次 HTTP 请求并取出回复文本。
 

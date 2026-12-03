@@ -1,0 +1,136 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1240" height="1000" viewBox="0 0 1240 1000" font-family="Microsoft YaHei, PingFang SC, sans-serif">
+<rect width="1240" height="1000" fill="#f7fafd"/>
+<text x="40" y="42" font-size="22" font-weight="bold" fill="#0b2a4a">结算复核助手 · 系统架构（分层 + Agent 工具链）</text>
+<text x="40" y="62" font-size="11.5" fill="#5b6f83">数据不出内网：模型与知识库全部本地运行；每个红线都有对应代码闸门</text>
+<rect x="40" y="70" width="1160" height="92" rx="10" fill="#eef4fb" stroke="#c7d5e4" stroke-width="1.2"/>
+<text x="56" y="94" font-size="13" font-weight="bold" fill="#0b2a4a">① 用户层</text>
+<text x="56" y="112" font-size="10" fill="#5b6f83">内部工作台，非对外客服</text>
+<rect x="56" y="124" width="273" height="24" rx="7" fill="#ffffff" stroke="#1a5fa8" stroke-opacity="0.45"/>
+<text x="192" y="146" font-size="11" font-weight="bold" fill="#1a5fa8" text-anchor="middle">结算专员 ×3</text>
+<text x="192" y="164" font-size="9.5" fill="#5b6f83" text-anchor="middle">查自己客户</text>
+<rect x="341" y="124" width="273" height="24" rx="7" fill="#ffffff" stroke="#1a5fa8" stroke-opacity="0.45"/>
+<text x="478" y="146" font-size="11" font-weight="bold" fill="#1a5fa8" text-anchor="middle">单证操作员 ×4</text>
+<text x="478" y="164" font-size="9.5" fill="#5b6f83" text-anchor="middle">金额打码</text>
+<rect x="626" y="124" width="273" height="24" rx="7" fill="#ffffff" stroke="#1a5fa8" stroke-opacity="0.45"/>
+<text x="762" y="146" font-size="11" font-weight="bold" fill="#1a5fa8" text-anchor="middle">复核人</text>
+<text x="762" y="164" font-size="9.5" fill="#5b6f83" text-anchor="middle">审批/导出</text>
+<rect x="911" y="124" width="273" height="24" rx="7" fill="#ffffff" stroke="#1a5fa8" stroke-opacity="0.45"/>
+<text x="1048" y="146" font-size="11" font-weight="bold" fill="#1a5fa8" text-anchor="middle">合规审计</text>
+<text x="1048" y="164" font-size="9.5" fill="#5b6f83" text-anchor="middle">只读日志</text>
+<rect x="40" y="186" width="1160" height="96" rx="10" fill="#e8f1fa" stroke="#c7d5e4" stroke-width="1.2"/>
+<text x="56" y="210" font-size="13" font-weight="bold" fill="#0b2a4a">② 接入层 FastAPI</text>
+<text x="56" y="228" font-size="10" fill="#5b6f83">统一响应 {ok,data,error} ｜ JWT ｜ 能力校验 ｜ 审计</text>
+<rect x="56" y="240" width="178" height="28" rx="7" fill="#ffffff" stroke="#1a5fa8" stroke-opacity="0.45"/>
+<text x="145" y="262" font-size="11" font-weight="bold" fill="#1a5fa8" text-anchor="middle">/api/shipments</text>
+<text x="145" y="280" font-size="9.5" fill="#5b6f83" text-anchor="middle">四键归集</text>
+<rect x="246" y="240" width="178" height="28" rx="7" fill="#ffffff" stroke="#1a5fa8" stroke-opacity="0.45"/>
+<text x="335" y="262" font-size="11" font-weight="bold" fill="#1a5fa8" text-anchor="middle">/api/diff</text>
+<text x="335" y="280" font-size="9.5" fill="#5b6f83" text-anchor="middle">差异比对</text>
+<rect x="436" y="240" width="178" height="28" rx="7" fill="#ffffff" stroke="#1a5fa8" stroke-opacity="0.45"/>
+<text x="525" y="262" font-size="11" font-weight="bold" fill="#1a5fa8" text-anchor="middle">/api/trace</text>
+<text x="525" y="280" font-size="9.5" fill="#5b6f83" text-anchor="middle">四级溯源</text>
+<rect x="626" y="240" width="178" height="28" rx="7" fill="#ffffff" stroke="#1a5fa8" stroke-opacity="0.45"/>
+<text x="715" y="262" font-size="11" font-weight="bold" fill="#1a5fa8" text-anchor="middle">/api/agent/run</text>
+<text x="715" y="280" font-size="9.5" fill="#5b6f83" text-anchor="middle">Agent 链</text>
+<rect x="816" y="240" width="178" height="28" rx="7" fill="#ffffff" stroke="#1a5fa8" stroke-opacity="0.45"/>
+<text x="905" y="262" font-size="11" font-weight="bold" fill="#1a5fa8" text-anchor="middle">/api/review/*</text>
+<text x="905" y="280" font-size="9.5" fill="#5b6f83" text-anchor="middle">复核闸门</text>
+<rect x="1006" y="240" width="178" height="28" rx="7" fill="#ffffff" stroke="#1a5fa8" stroke-opacity="0.45"/>
+<text x="1095" y="262" font-size="11" font-weight="bold" fill="#1a5fa8" text-anchor="middle">/api/export/pack</text>
+<text x="1095" y="280" font-size="9.5" fill="#5b6f83" text-anchor="middle">留痕导出</text>
+<rect x="40" y="306" width="1160" height="120" rx="10" fill="#fdf3e3" stroke="#c7d5e4" stroke-width="1.2"/>
+<text x="56" y="330" font-size="13" font-weight="bold" fill="#0b2a4a">③ Agent 编排层（orchestrator）</text>
+<text x="56" y="348" font-size="10" fill="#5b6f83">工具选择 → 执行 → 看结果 → 再决定，每步留痕</text>
+<rect x="56" y="360" width="151" height="52" rx="7" fill="#ffffff" stroke="#1a5fa8" stroke-opacity="0.45"/>
+<text x="131" y="382" font-size="11" font-weight="bold" fill="#1a5fa8" text-anchor="middle">1 查票</text>
+<rect x="219" y="360" width="151" height="52" rx="7" fill="#ffffff" stroke="#1a5fa8" stroke-opacity="0.45"/>
+<text x="294" y="382" font-size="11" font-weight="bold" fill="#1a5fa8" text-anchor="middle">2 选费率</text>
+<text x="294" y="400" font-size="9.5" fill="#5b6f83" text-anchor="middle">按提单日</text>
+<rect x="382" y="360" width="151" height="52" rx="7" fill="#ffffff" stroke="#1a5fa8" stroke-opacity="0.45"/>
+<text x="457" y="382" font-size="11" font-weight="bold" fill="#1a5fa8" text-anchor="middle">3 算差异</text>
+<text x="457" y="400" font-size="9.5" fill="#5b6f83" text-anchor="middle">六类归因</text>
+<rect x="545" y="360" width="151" height="52" rx="7" fill="#ffffff" stroke="#1a5fa8" stroke-opacity="0.45"/>
+<text x="620" y="382" font-size="11" font-weight="bold" fill="#1a5fa8" text-anchor="middle">4 追溯</text>
+<text x="620" y="400" font-size="9.5" fill="#5b6f83" text-anchor="middle">四级链路</text>
+<rect x="707" y="360" width="151" height="52" rx="7" fill="#ffffff" stroke="#1a5fa8" stroke-opacity="0.45"/>
+<text x="783" y="382" font-size="11" font-weight="bold" fill="#1a5fa8" text-anchor="middle">5 查条款</text>
+<text x="783" y="400" font-size="9.5" fill="#5b6f83" text-anchor="middle">带出处</text>
+<rect x="870" y="360" width="151" height="52" rx="7" fill="#ffffff" stroke="#1a5fa8" stroke-opacity="0.45"/>
+<text x="946" y="382" font-size="11" font-weight="bold" fill="#1a5fa8" text-anchor="middle">6 图谱</text>
+<text x="946" y="400" font-size="9.5" fill="#5b6f83" text-anchor="middle">2 跳</text>
+<rect x="1033" y="360" width="151" height="52" rx="7" fill="#ffffff" stroke="#1a5fa8" stroke-opacity="0.45"/>
+<text x="1109" y="382" font-size="11" font-weight="bold" fill="#1a5fa8" text-anchor="middle">7 生成</text>
+<text x="1109" y="400" font-size="9.5" fill="#5b6f83" text-anchor="middle">LLM/模板</text>
+<rect x="40" y="450" width="1160" height="118" rx="10" fill="#eaf6ee" stroke="#c7d5e4" stroke-width="1.2"/>
+<text x="56" y="474" font-size="13" font-weight="bold" fill="#0b2a4a">④ 服务层（纯函数，可单测）</text>
+<text x="56" y="492" font-size="10" fill="#5b6f83">服务不依赖 Web 框架，换库不改业务</text>
+<rect x="56" y="504" width="151" height="50" rx="7" fill="#ffffff" stroke="#1a5fa8" stroke-opacity="0.45"/>
+<text x="131" y="526" font-size="11" font-weight="bold" fill="#1a5fa8" text-anchor="middle">rate</text>
+<text x="131" y="544" font-size="9.5" fill="#5b6f83" text-anchor="middle">版本匹配</text>
+<rect x="219" y="504" width="151" height="50" rx="7" fill="#ffffff" stroke="#1a5fa8" stroke-opacity="0.45"/>
+<text x="294" y="526" font-size="11" font-weight="bold" fill="#1a5fa8" text-anchor="middle">diff</text>
+<text x="294" y="544" font-size="9.5" fill="#5b6f83" text-anchor="middle">缺项/重复/金额</text>
+<rect x="382" y="504" width="151" height="50" rx="7" fill="#ffffff" stroke="#1a5fa8" stroke-opacity="0.45"/>
+<text x="457" y="526" font-size="11" font-weight="bold" fill="#1a5fa8" text-anchor="middle">trace</text>
+<text x="457" y="544" font-size="9.5" fill="#5b6f83" text-anchor="middle">断链标注</text>
+<rect x="545" y="504" width="151" height="50" rx="7" fill="#ffffff" stroke="#1a5fa8" stroke-opacity="0.45"/>
+<text x="620" y="526" font-size="11" font-weight="bold" fill="#1a5fa8" text-anchor="middle">kb</text>
+<text x="620" y="544" font-size="9.5" fill="#5b6f83" text-anchor="middle">Harness+镜像</text>
+<rect x="707" y="504" width="151" height="50" rx="7" fill="#ffffff" stroke="#1a5fa8" stroke-opacity="0.45"/>
+<text x="783" y="526" font-size="11" font-weight="bold" fill="#1a5fa8" text-anchor="middle">graph</text>
+<text x="783" y="544" font-size="9.5" fill="#5b6f83" text-anchor="middle">三元组 BFS</text>
+<rect x="870" y="504" width="151" height="50" rx="7" fill="#ffffff" stroke="#1a5fa8" stroke-opacity="0.45"/>
+<text x="946" y="526" font-size="11" font-weight="bold" fill="#1a5fa8" text-anchor="middle">review</text>
+<text x="946" y="544" font-size="9.5" fill="#5b6f83" text-anchor="middle">状态机</text>
+<rect x="1033" y="504" width="151" height="50" rx="7" fill="#ffffff" stroke="#1a5fa8" stroke-opacity="0.45"/>
+<text x="1109" y="526" font-size="11" font-weight="bold" fill="#1a5fa8" text-anchor="middle">export</text>
+<text x="1109" y="544" font-size="9.5" fill="#5b6f83" text-anchor="middle">白名单</text>
+<rect x="40" y="592" width="1160" height="108" rx="10" fill="#f1eefb" stroke="#c7d5e4" stroke-width="1.2"/>
+<text x="56" y="616" font-size="13" font-weight="bold" fill="#0b2a4a">⑤ 数据层</text>
+<text x="56" y="634" font-size="10" fill="#5b6f83">开发 SQLite / 生产 MySQL 8；金额 DECIMAL(18,2)</text>
+<rect x="56" y="646" width="273" height="40" rx="7" fill="#ffffff" stroke="#1a5fa8" stroke-opacity="0.45"/>
+<text x="192" y="668" font-size="11" font-weight="bold" fill="#1a5fa8" text-anchor="middle">9 张业务表</text>
+<text x="192" y="686" font-size="9.5" fill="#5b6f83" text-anchor="middle">票/费用行/费率卡</text>
+<rect x="341" y="646" width="273" height="40" rx="7" fill="#ffffff" stroke="#1a5fa8" stroke-opacity="0.45"/>
+<text x="478" y="668" font-size="11" font-weight="bold" fill="#1a5fa8" text-anchor="middle">kg_triple</text>
+<text x="478" y="686" font-size="9.5" fill="#5b6f83" text-anchor="middle">10 实体 10 关系</text>
+<rect x="626" y="646" width="273" height="40" rx="7" fill="#ffffff" stroke="#1a5fa8" stroke-opacity="0.45"/>
+<text x="762" y="668" font-size="11" font-weight="bold" fill="#1a5fa8" text-anchor="middle">audit.jsonl</text>
+<text x="762" y="686" font-size="9.5" fill="#5b6f83" text-anchor="middle">只追加</text>
+<rect x="911" y="646" width="273" height="40" rx="7" fill="#ffffff" stroke="#1a5fa8" stroke-opacity="0.45"/>
+<text x="1048" y="668" font-size="11" font-weight="bold" fill="#1a5fa8" text-anchor="middle">review.json</text>
+<text x="1048" y="686" font-size="9.5" fill="#5b6f83" text-anchor="middle">复核单</text>
+<rect x="40" y="724" width="1160" height="104" rx="10" fill="#fdeeee" stroke="#c7d5e4" stroke-width="1.2"/>
+<text x="56" y="748" font-size="13" font-weight="bold" fill="#0b2a4a">⑥ 模型与知识</text>
+<text x="56" y="766" font-size="10" fill="#5b6f83">全部本机；出网前做字段白名单过滤</text>
+<rect x="56" y="778" width="273" height="36" rx="7" fill="#ffffff" stroke="#1a5fa8" stroke-opacity="0.45"/>
+<text x="192" y="800" font-size="11" font-weight="bold" fill="#1a5fa8" text-anchor="middle">Ollama qwen3.5:4b</text>
+<text x="192" y="818" font-size="9.5" fill="#5b6f83" text-anchor="middle">127.0.0.1:11434</text>
+<rect x="341" y="778" width="273" height="36" rx="7" fill="#ffffff" stroke="#1a5fa8" stroke-opacity="0.45"/>
+<text x="478" y="800" font-size="11" font-weight="bold" fill="#1a5fa8" text-anchor="middle">Harness 知识库</text>
+<text x="478" y="818" font-size="9.5" fill="#5b6f83" text-anchor="middle">制度/费率/案例</text>
+<rect x="626" y="778" width="273" height="36" rx="7" fill="#ffffff" stroke="#1a5fa8" stroke-opacity="0.45"/>
+<text x="762" y="800" font-size="11" font-weight="bold" fill="#1a5fa8" text-anchor="middle">本地镜像</text>
+<text x="762" y="818" font-size="9.5" fill="#5b6f83" text-anchor="middle">data/kb/*.md</text>
+<rect x="911" y="778" width="273" height="36" rx="7" fill="#ffffff" stroke="#1a5fa8" stroke-opacity="0.45"/>
+<text x="1048" y="800" font-size="11" font-weight="bold" fill="#1a5fa8" text-anchor="middle">规则渲染</text>
+<text x="1048" y="818" font-size="9.5" fill="#5b6f83" text-anchor="middle">模型不可用兜底</text>
+<line x1="620.0" y1="162" x2="620.0" y2="180" stroke="#1a5fa8" stroke-width="1.6" marker-end="url(#arrow)"/>
+<line x1="620.0" y1="282" x2="620.0" y2="300" stroke="#1a5fa8" stroke-width="1.6" marker-end="url(#arrow)"/>
+<line x1="620.0" y1="426" x2="620.0" y2="444" stroke="#1a5fa8" stroke-width="1.6" marker-end="url(#arrow)"/>
+<line x1="620.0" y1="568" x2="620.0" y2="586" stroke="#1a5fa8" stroke-width="1.6" marker-end="url(#arrow)"/>
+<line x1="620.0" y1="700" x2="620.0" y2="718" stroke="#1a5fa8" stroke-width="1.6" marker-end="url(#arrow)"/>
+<rect x="40" y="856" width="1160" height="96" rx="10" fill="#fff8ea" stroke="#e8b24a" stroke-dasharray="5 3"/>
+<text x="56" y="878" font-size="12" font-weight="bold" fill="#8a5a08">红线闸门（全部由代码实现，不是文档承诺）</text>
+<text x="56" y="904" font-size="11" font-weight="bold" fill="#8a5a08">· 出网字段白名单</text>
+<text x="56" y="922" font-size="9.5" fill="#8a5a08">命中即拦截并记审计</text>
+<text x="341" y="904" font-size="11" font-weight="bold" fill="#8a5a08">· 客户数据隔离</text>
+<text x="341" y="922" font-size="9.5" fill="#8a5a08">跨客户 403 + 留痕</text>
+<text x="626" y="904" font-size="11" font-weight="bold" fill="#8a5a08">· 身份只认 JWT</text>
+<text x="626" y="922" font-size="9.5" fill="#8a5a08">不读请求体自称</text>
+<text x="911" y="904" font-size="11" font-weight="bold" fill="#8a5a08">· 生成 ≠ 发送</text>
+<text x="911" y="922" font-size="9.5" fill="#8a5a08">无发送接口，只有审批</text>
+<text x="56" y="940" font-size="9" fill="#a6741a">对应代码：app/core/redline.py（字段过滤）、security.py（scope/角色）、services/export.py（白名单）、main.py（无 send 路由）</text>
+<text x="40" y="986" font-size="9" fill="#5b6f83">③ 第 7 步：有 Ollama 时由模型生成，不可用时回退规则渲染——结论不变，仅措辞不同。⑤ 审计与复核单为只追加文件，迁库后保留文件作底账。</text>
+<defs><marker id="arrow" markerWidth="9" markerHeight="9" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 z" fill="#1a5fa8"/></marker></defs>
+</svg>

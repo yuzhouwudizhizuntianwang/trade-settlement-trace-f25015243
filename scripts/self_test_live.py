@@ -206,9 +206,10 @@ def main() -> int:
                         {"key_value": "BK2610-0187", "question": "这票为什么漏收"}, token=tok_settler)
     check("Agent 接口 200", status, 200)
     steps = ag.get("data", {}).get("trace", [])
-    check("执行 6 步工具链", len(steps), 6)
+    check("执行 6+ 步工具链", len(steps) >= 6, True)
     check("全部步骤成功", all(x.get("status") == "ok" for x in steps), True)
     check("答案含缺口金额", "2,610" in ag.get("data", {}).get("answer", ""), True)
+    check("答复模式可识别", ag.get("data", {}).get("answer_mode") in ("llm", "template"), True)
 
     print("\n[12] 指标")
     status, met, _ = req("/api/metrics", token=tok_settler)

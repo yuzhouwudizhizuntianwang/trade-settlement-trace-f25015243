@@ -129,6 +129,10 @@ trade-settlement-trace/                     ← GitHub: trade-settlement-trace-f
 | `docs/提示词.md` | 系统提示词 / 工具定义 / 检索改写 / 图谱抽取 / 差异归因 / 草稿生成 + 6 条兜底话术 | ✅ |
 | `src/copilot/` | Phase 1 可运行骨架（26 项单测通过）+ `ollama/Modelfile` + 一键部署脚本 | ✅ |
 
+![系统架构](docs/assets/architecture.png)
+
+**真实 LLM 调用证据**：[`docs/智能体/真实LLM调用证据.md`](docs/智能体/真实LLM调用证据.md)（qwen3.5:4b 本机推理，Agent 第 7 步耗时 1.6s）
+
 **模型后端**：`provider: ollama`（`127.0.0.1:11434`，唯一主后端，不接任何外网大模型 API）；
 系统提示词固化在 `src/copilot/ollama/Modelfile`，`scripts/setup_ollama.ps1` 一键部署；
 未启动 Ollama 时按 `llm.fallback=rules` 降级为本地规则生成，并在输出中标注。

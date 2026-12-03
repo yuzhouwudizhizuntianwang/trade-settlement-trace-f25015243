@@ -13,6 +13,7 @@
 
 from __future__ import annotations
 
+import json
 import time
 
 from app.core.audit import AuditLog
@@ -41,16 +42,17 @@ class ToolError(Exception):
 class Orchestrator:
     """工具编排器。"""
 
-    def __init__(self, repo: Repository, kb: KnowledgeProvider, audit: AuditLog):
+    def __init__(self, repo: Repository, kb: KnowledgeProvider, audit: AuditLog, llm=None):
         """构造编排器。
 
-        入参：repo —— 数据仓库；kb —— 知识库；audit —— 审计写入器
+        入参：repo —— 数据仓库；kb —— 知识库；audit —— 审计写入器；llm —— 模型客户端（可空）
         出参：无
         失败行为：不抛异常。
         """
         self.repo = repo
         self.kb = kb
         self.audit = audit
+        self.llm = llm                      # 有模型时，第 7 步交给它组织语言
         self.tools = {
             "query_shipment": self._query_shipment,
             "get_rate_card": self._get_rate_card,
@@ -223,14 +225,57 @@ class Orchestrator:
             self._call("graph_why", trace, customer_id=customer, fee_code=code,
                        version=diff.get("rate_card", ""))
 
-        answer = self._compose(question, diff, first_missing)
+        # 第 7 步：让模型把工具结果说成人话；模型不可用则用模板（结论不变，只差措辞）
+        answer, mode = self._compose_with_llm(question, diff, first_missing, trace)
         self.audit.write("agent", "orchestrator", "agent_run", sid,
                          extra={"steps": len(trace), "question": question[:80]})
         return {"trace": trace, "answer": answer,
                 "data": {"totals": diff.get("totals", {}),
                          "missing": [d["fee_code"] for d in diff.get("differences", [])
                                      if d["kind"] == "缺项"]},
-                "degraded": False}
+                "degraded": mode != "llm", "answer_mode": mode}
+
+    def _compose_with_llm(self, question: str, diff: dict, missing: dict | None,
+                          trace: list[dict]) -> tuple[str, str]:
+        """用模型组织最终答复；失败回退模板。
+
+        入参：question；diff；missing；trace —— 轨迹（用于记录本步）
+        出参：(答复文本, "llm" 或 "template")
+        失败行为：模型异常时回退模板，不抛异常。
+        """
+        started = time.time()
+        fallback = self._compose(question, diff, missing)
+        if not self.llm:
+            trace.append({"step": len(trace) + 1, "tool": "compose_answer", "input": {},
+                          "status": "skipped", "output_summary": "无模型，用模板",
+                          "ms": round((time.time() - started) * 1000)})
+            return fallback, "template"
+        payload = {
+            "shipment_id": diff.get("shipment_id"),
+            "totals": diff.get("totals"),
+            "differences": [{"kind": d["kind"], "fee_code": d["fee_code"],
+                             "amount": d["amount"], "evidence": d["evidence"],
+                             "reason": d["reason"]} for d in diff.get("differences", [])],
+        }
+        messages = [
+            {"role": "system", "content":
+             "你是结算复核助手。只能用给定数据作答，不下结论以外的话；"
+             "每个数字都要带依据；结尾必须写「草稿，需人工确认，系统不发送」。不超过 120 字。"},
+            {"role": "user", "content": f"问题：{question or '这票有哪些应收缺口？'}\n"
+                                        f"数据：[[DATA]]{json.dumps(payload, ensure_ascii=False)}[[/DATA]]"},
+        ]
+        try:
+            import json as _json  # noqa: F401 仅为类型提示
+            text = self.llm.chat(messages)
+            trace.append({"step": len(trace) + 1, "tool": "compose_answer", "input": {"mode": "llm"},
+                          "status": "ok", "output_summary": f"{len(text)} 字（{getattr(self.llm,'last_mode','?')}）",
+                          "ms": round((time.time() - started) * 1000)})
+            return text, "llm"
+        except Exception as exc:                        # noqa: BLE001 模型故障不能影响结论
+            trace.append({"step": len(trace) + 1, "tool": "compose_answer", "input": {},
+                          "status": "error", "error": str(exc),
+                          "output_summary": "回退模板", "ms": round((time.time() - started) * 1000)})
+            return fallback, "template"
 
     @staticmethod
     def _compose(question: str, diff: dict, missing: dict | None) -> str:
