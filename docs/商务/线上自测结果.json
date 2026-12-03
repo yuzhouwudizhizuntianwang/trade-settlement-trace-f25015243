@@ -1,0 +1,235 @@
+{
+  "base": "https://settlement-copilot.app.workbuddy.host",
+  "time": "2026-12-03 14:43:38",
+  "pass": 37,
+  "fail": 0,
+  "avg_diff_ms": 366,
+  "records": [
+    {
+      "name": "首页/健康接口 200",
+      "expected": 200,
+      "actual": 200,
+      "ok": true
+    },
+    {
+      "name": "服务名正确",
+      "expected": "settlement-copilot",
+      "actual": "settlement-copilot",
+      "ok": true
+    },
+    {
+      "name": "结算专员登录成功",
+      "expected": true,
+      "actual": true,
+      "ok": true
+    },
+    {
+      "name": "复核人登录成功",
+      "expected": true,
+      "actual": true,
+      "ok": true
+    },
+    {
+      "name": "身份与令牌一致",
+      "expected": "chenlili",
+      "actual": "chenlili",
+      "ok": true
+    },
+    {
+      "name": "结算专员可看价格",
+      "expected": true,
+      "actual": true,
+      "ok": true
+    },
+    {
+      "name": "booking_no 查到同一票",
+      "expected": "SO2610-0187",
+      "actual": "SO2610-0187",
+      "ok": true
+    },
+    {
+      "name": "bl_no 查到同一票",
+      "expected": "SO2610-0187",
+      "actual": "SO2610-0187",
+      "ok": true
+    },
+    {
+      "name": "order_no 查到同一票",
+      "expected": "SO2610-0187",
+      "actual": "SO2610-0187",
+      "ok": true
+    },
+    {
+      "name": "container_no 查到同一票",
+      "expected": "SO2610-0187",
+      "actual": "SO2610-0187",
+      "ok": true
+    },
+    {
+      "name": "命中费率卡 V4",
+      "expected": "V4",
+      "actual": "V4",
+      "ok": true
+    },
+    {
+      "name": "差异接口 200",
+      "expected": 200,
+      "actual": 200,
+      "ok": true
+    },
+    {
+      "name": "缺口合计 ¥2,610",
+      "expected": "2,610.00 CNY",
+      "actual": "2,610.00 CNY",
+      "ok": true
+    },
+    {
+      "name": "缺项 3 条",
+      "expected": 3,
+      "actual": 3,
+      "ok": true
+    },
+    {
+      "name": "未匹配 1 条",
+      "expected": 1,
+      "actual": 1,
+      "ok": true
+    },
+    {
+      "name": "追溯链 4 级",
+      "expected": 4,
+      "actual": 4,
+      "ok": true
+    },
+    {
+      "name": "仅第 4 级断链",
+      "expected": [
+        4
+      ],
+      "actual": [
+        4
+      ],
+      "ok": true
+    },
+    {
+      "name": "第 2 级含条款号",
+      "expected": true,
+      "actual": true,
+      "ok": true
+    },
+    {
+      "name": "知识库有命中",
+      "expected": true,
+      "actual": true,
+      "ok": true
+    },
+    {
+      "name": "命中均带文号与条款号",
+      "expected": true,
+      "actual": true,
+      "ok": true
+    },
+    {
+      "name": "图谱 3 跳到 LSS",
+      "expected": 3,
+      "actual": 3,
+      "ok": true
+    },
+    {
+      "name": "终点是 FeeItem:LSS",
+      "expected": "FeeItem:LSS",
+      "actual": "FeeItem:LSS",
+      "ok": true
+    },
+    {
+      "name": "审计员查差异 403",
+      "expected": 403,
+      "actual": 403,
+      "ok": true
+    },
+    {
+      "name": "单证看金额被打码",
+      "expected": "***",
+      "actual": "***",
+      "ok": true
+    },
+    {
+      "name": "未登录 401/403",
+      "expected": true,
+      "actual": true,
+      "ok": true
+    },
+    {
+      "name": "生成草稿",
+      "expected": "draft",
+      "actual": "draft",
+      "ok": true
+    },
+    {
+      "name": "提交复核",
+      "expected": "submitted",
+      "actual": "submitted",
+      "ok": true
+    },
+    {
+      "name": "提交人自审被拒 403",
+      "expected": 403,
+      "actual": 403,
+      "ok": true
+    },
+    {
+      "name": "复核人审批通过",
+      "expected": "approved",
+      "actual": "approved",
+      "ok": true
+    },
+    {
+      "name": "导出成功",
+      "expected": true,
+      "actual": true,
+      "ok": true
+    },
+    {
+      "name": "返回审计号",
+      "expected": true,
+      "actual": true,
+      "ok": true
+    },
+    {
+      "name": "包内无单价/毛利",
+      "expected": true,
+      "actual": true,
+      "ok": true
+    },
+    {
+      "name": "缺接收方 400",
+      "expected": 400,
+      "actual": 400,
+      "ok": true
+    },
+    {
+      "name": "审计日志含导出记录",
+      "expected": true,
+      "actual": true,
+      "ok": true
+    },
+    {
+      "name": "缺口金额",
+      "expected": "2,610.00",
+      "actual": "2,610.00",
+      "ok": true
+    },
+    {
+      "name": "演示漏收率",
+      "expected": "40.9%",
+      "actual": "40.9%",
+      "ok": true
+    },
+    {
+      "name": "差异接口均值 366ms < 2000ms",
+      "expected": true,
+      "actual": true,
+      "ok": true
+    }
+  ]
+}
