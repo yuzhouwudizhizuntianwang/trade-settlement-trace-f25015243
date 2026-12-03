@@ -201,12 +201,21 @@ def main() -> int:
           any(r.get("action") == "export" and r.get("receiver") for r in aud.get("data", {}).get("records", [])),
           True)
 
-    print("\n[11] 指标")
+    print("\n[11] Agent 编排（6 个工具链）")
+    status, ag, _ = req("/api/agent/run", "POST",
+                        {"key_value": "BK2610-0187", "question": "这票为什么漏收"}, token=tok_settler)
+    check("Agent 接口 200", status, 200)
+    steps = ag.get("data", {}).get("trace", [])
+    check("执行 6 步工具链", len(steps), 6)
+    check("全部步骤成功", all(x.get("status") == "ok" for x in steps), True)
+    check("答案含缺口金额", "2,610" in ag.get("data", {}).get("answer", ""), True)
+
+    print("\n[12] 指标")
     status, met, _ = req("/api/metrics", token=tok_settler)
     check("缺口金额", met.get("data", {}).get("cny", {}).get("missing"), "2,610.00")
     check("演示漏收率", met.get("data", {}).get("leak_rate_demo"), "40.9%")
 
-    print("\n[12] 响应时间")
+    print("\n[13] 响应时间")
     times = []
     for _ in range(3):
         _, _, c = req("/api/diff/SO2610-0187", token=tok_settler)

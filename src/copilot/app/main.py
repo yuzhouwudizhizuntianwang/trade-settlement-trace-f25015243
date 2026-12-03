@@ -19,6 +19,7 @@ from app.core.config import get_settings
 from app.core.llm import LLMClient
 from app.core.redline import OutboundFilter, RedlineViolation
 from app.core.response import fail, ok
+from app.agent.orchestrator import Orchestrator
 from app.core.audit import AuditLog
 from app.repo import get_repository
 from app.services.collect import build_view, get_shipment
@@ -46,6 +47,7 @@ SETTINGS = get_settings()                                        # 启动即读�
 KB = build_knowledge_provider(SETTINGS)                          # Harness 优先，失败降级本地镜像
 AUDIT = AuditLog("data/audit.jsonl")                             # 只追加审计日志
 REVIEW = ReviewStore("data/review.json")                         # 复核单（P1 文件存储）
+AGENT = Orchestrator(REPO, KB, AUDIT)                            # Agent 编排（6 个工具）
 LLM = LLMClient(                                                # 模型客户端：provider=mock 时离线可用
     provider=SETTINGS.get("llm.provider", "mock"),
     base_url=SETTINGS.get("llm.base_url", ""),
@@ -630,3 +632,30 @@ def api_metrics(user: dict = Depends(current_user)) -> JSONResponse:
                     result="error", extra={"error": str(exc)})
         return JSONResponse(status_code=500, content=fail("METRICS_ERROR", str(exc)))
     return JSONResponse(status_code=200, content=ok(data))
+
+
+class AgentBody(BaseModel):
+    """Agent 调用请求体。"""
+
+    key_value: str = "BK2610-0187"
+    key_type: str = "booking_no"
+    question: str = ""
+
+
+@app.post("/api/agent/run")
+def api_agent_run(body: AgentBody, user: dict = Depends(current_user)) -> JSONResponse:
+    """跑一条 Agent 链：查票 → 选费率 → 算差异 → 追溯 → 查条款 → 解释关系。
+
+    入参：body.key_value / key_type / question
+    出参：统一结构，data = {"trace":[...6 步...],"answer":...,"data":{...}}
+    失败行为：
+        无 view_price 权限 403；单票查不到时仍返回 200，但 trace 里标 error 并给出提示。
+    """
+    require_capability(user, "view_price", "agent_run", body.key_value)
+    try:
+        result = AGENT.run(body.key_value, body.question, body.key_type)
+    except Exception as exc:                       # noqa: BLE001 编排异常不能打挂服务
+        AUDIT.write(user.get("sub", "?"), user.get("role", "?"), "agent_run", body.key_value,
+                    result="error", extra={"error": str(exc)})
+        return JSONResponse(status_code=500, content=fail("AGENT_ERROR", str(exc)))
+    return JSONResponse(status_code=200, content=ok(result))
